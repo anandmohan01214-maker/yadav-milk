@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yadav Dairy Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            /* Background image with Cow theme */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&q=80&w=1470') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 30px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 90%; max-width: 500px; text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        h2 { color: #f39c12; margin-bottom: 20px; text-transform: uppercase; }
+        
+        input {
+            width: 100%; padding: 12px; margin: 10px 0;
+            border-radius: 10px; border: none; outline: none;
+            font-size: 1rem;
+        }
+
+        .btn {
+            width: 100%; padding: 12px; background: #27ae60;
+            color: white; border: none; border-radius: 10px;
+            cursor: pointer; font-weight: bold; font-size: 1.1rem;
+            transition: 0.3s; margin-top: 10px;
+        }
+
+        .btn:hover { background: #2ecc71; transform: scale(1.02); }
+
+        /* Sections Toggle */
+        #dashboard, #billing-section { display: none; }
+
+        .bill-card {
+            background: rgba(255,255,255,0.2);
+            padding: 15px; margin-top: 20px; border-radius: 10px;
+            text-align: left;
+        }
+
+        .milk-icon { font-size: 50px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="login-box">
+        <div class="milk-icon">🥛</div>
+        <h2>Yadav Dairy Login</h2>
+        <input type="text" id="user" placeholder="Username (Mobile No)">
+        <input type="password" id="pass" placeholder="Password">
+        <button class="btn" onclick="saveAndLogin()">Login & Save</button>
+    </div>
+
+    <div class="container" id="dashboard">
+        <div class="milk-icon">🐄</div>
+        <h2>Welcome, <span id="display-name"></span></h2>
+        
+        <div class="bill-card">
+            <h3>Add Milk Entry (Sales)</h3>
+            <input type="number" id="liters" placeholder="Liters of Milk">
+            <input type="number" id="rate" placeholder="Rate per Liter (₹)">
+            <button class="btn" style="background:#f39c12" onclick="calculateBill()">Calculate & Save Bill</button>
+        </div>
+
+        <div id="billing-result" class="bill-card" style="display:none;">
+            <h4>Monthly Billing Summary</h4>
+            <p id="total-bill"></p>
+            <p>Status: <span style="color: #2ecc71;">Active</span></p>
+        </div>
+        
+        <button class="btn" style="background:#c0392b; margin-top:20px;" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        // Check if user is already logged in
+        window.onload = function() {
+            const savedUser = localStorage.getItem('username');
+            if(savedUser) {
+                showDashboard(savedUser);
+            }
+        }
+
+        function saveAndLogin() {
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+
+            if(user && pass) {
+                // Data Saving in LocalStorage
+                localStorage.setItem('username', user);
+                localStorage.setItem('password', pass);
+                showDashboard(user);
+            } else {
+                alert("Please enter Username and Password");
+            }
+        }
+
+        function showDashboard(name) {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('display-name').innerText = name;
+        }
+
+        function calculateBill() {
+            const liters = document.getElementById('liters').value;
+            const rate = document.getElementById('rate').value;
+            
+            if(liters && rate) {
+                const total = liters * rate;
+                document.getElementById('billing-result').style.display = 'block';
+                document.getElementById('total-bill').innerHTML = `
+                    <b>Total Liters:</b> ${liters} L <br>
+                    <b>Price:</b> ₹${rate}/L <br>
+                    <b>Total Amount:</b> ₹${total}
+                `;
+                // Saving the bill data
+                localStorage.setItem('lastBill', total);
+            } else {
+                alert("Please enter liters and rate");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('username');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
